@@ -212,3 +212,12 @@ async def test_rag_usa_la_conversacion():
     await g.ainvoke({"messages": [HumanMessage("¿Policías para la joyería?")]}, cfg)
     await g.ainvoke({"messages": [HumanMessage("¿y para el Fleeca?")]}, cfg)
     assert "joyería" in preguntas[1] and "Fleeca" in preguntas[1]
+
+
+def test_prompts_texto_plano_y_no_corregir_normativa_previa():
+    """Visto en producción: en un turno de datos el agente "corregía" una respuesta de normativa ya verificada
+    (sus documentos no están en el historial) y respondía con Markdown que la UI muestra en crudo."""
+    from staff_agent.prompts import AGENT_PROMPT, RAG_PROMPT
+
+    assert "no las corrijas" in AGENT_PROMPT
+    assert "sin Markdown" in AGENT_PROMPT and "sin Markdown" in RAG_PROMPT
