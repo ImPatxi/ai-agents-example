@@ -10,6 +10,24 @@ Antes de llegar al staff, cada respuesta pasa por un verificador independiente. 
 
 Este repositorio usa **datos sintéticos**: ningún dato real de jugadores.
 
+Demo desplegada: **https://agente.estebandavid.eu** (acceso con clave personal de staff).
+
+## Capturas
+
+Respuestas reales del agente desplegado (Claude Sonnet 5.5 + Haiku 5.5) sobre los datos sintéticos.
+
+**Chat:** una duda de normativa con sus fuentes, una consulta de datos con las herramientas MCP usadas y una petición de reembolso que queda pendiente de aprobación.
+
+![Chat con normativa, datos y reembolso](docs/img/chat.png)
+
+**Aprobación humana:** otro miembro del staff revisa la propuesta. Hacen falta dos aprobaciones, de personas distintas de quien la solicitó.
+
+![Propuesta pendiente de aprobación](docs/img/pendientes.png)
+
+**Traza:** el recorrido de la conversación por el grafo. Se ve el verificador aceptando cada respuesta y la pausa (`interrupt`) hasta la segunda aprobación.
+
+![Traza de la conversación](docs/img/traza.png)
+
 ## Arquitectura
 
 ```
