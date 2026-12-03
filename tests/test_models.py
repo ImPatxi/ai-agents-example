@@ -43,3 +43,13 @@ def test_build_graph_acepta_modelo_con_fallback(monkeypatch):
         return "x"
 
     build_graph(FakeListChatModel(responses=["datos"]), models.get_model("agent"), [t])
+
+
+def test_no_envia_parametros_de_muestreo(monkeypatch):
+    """Sonnet 5.5 y Haiku 5.5 devuelven 400 con temperature/top_p no por defecto."""
+    kwargs_usados = []
+    monkeypatch.setattr(models, "init_chat_model", lambda m, **kw: kwargs_usados.append(kw) or FakeListChatModel(responses=["x"]))
+    monkeypatch.setenv("MODEL_AGENT_FALLBACK", "anthropic:b")
+    for rol in ("router", "agent", "verificador"):
+        models.get_model(rol)
+    assert kwargs_usados and not any({"temperature", "top_p", "top_k"} & set(kw) for kw in kwargs_usados)

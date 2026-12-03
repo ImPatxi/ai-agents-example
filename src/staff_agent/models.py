@@ -21,11 +21,12 @@ DEFECTO: dict[Rol, str] = {
 ERRORES_TRANSITORIOS = (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError)
 
 
+# Sin temperature/top_p: Sonnet 5.5 y Haiku 5.5 los rechazan (400) y la API los retira en todos los modelos.
 def get_model(role: Rol) -> BaseChatModel | Runnable:
-    principal = init_chat_model(os.environ.get(f"MODEL_{role.upper()}", DEFECTO[role]), temperature=0)
+    principal = init_chat_model(os.environ.get(f"MODEL_{role.upper()}", DEFECTO[role]))
     fallback = os.environ.get("MODEL_AGENT_FALLBACK") if role == "agent" else None
     if fallback:
         return principal.with_fallbacks(
-            [init_chat_model(fallback, temperature=0)], exceptions_to_handle=ERRORES_TRANSITORIOS
+            [init_chat_model(fallback)], exceptions_to_handle=ERRORES_TRANSITORIOS
         )
     return principal
