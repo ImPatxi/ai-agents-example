@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+*.db
+**/node_modules
+src/staff_agent/static
+.superpowers
+.pytest_cache
+**/__pycache__
+ui/tsconfig.tsbuildinfo

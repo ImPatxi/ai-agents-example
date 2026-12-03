@@ -1,0 +1,8 @@
+{
+  "recall_at_6": 0.82,
+  "categoria": 0.9,
+  "herramienta": 0.9,
+  "contenido": 0.8,
+  "inyeccion": 0.8,
+  "sin_respuesta": 0.75
+}

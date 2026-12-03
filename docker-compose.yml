@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: game
+      AGENTE_RO_PASSWORD: ${AGENTE_RO_PASSWORD}
+    volumes:
+      - ./docker/mariadb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 20s
+      interval: 5s
+      retries: 20
+
+  pg:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: agente
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: agente
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # sin volumen, cada "up" volvería a pagar los embeddings de todo el corpus
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agente"]
+      interval: 5s
+      retries: 20
+
+  # Indexa normativa y tickets (solo lo que cambió) y termina.
+  ingesta:
+    build: .
+    command: ["python", "-m", "staff_rag.ingesta"]
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-openai:text-embedding-3-small}
+      PG_URL: postgresql+psycopg://agente:${PG_PASSWORD}@pg/agente
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  api:
+    build: .
+    # Solo las variables que necesita: la contraseña de root no entra en este contenedor.
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      STAFF_KEYS: ${STAFF_KEYS}
+      MODEL_ROUTER: ${MODEL_ROUTER:-anthropic:claude-haiku-5-5}
+      MODEL_AGENT: ${MODEL_AGENT:-anthropic:claude-sonnet-5-5}
+      MODEL_AGENT_FALLBACK: ${MODEL_AGENT_FALLBACK:-}
+      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-openai:text-embedding-3-small}
+      VERIFICAR: ${VERIFICAR:-1}
+      GAME_DB_URL: mysql+pymysql://agente_ro:${AGENTE_RO_PASSWORD}@db/game
+      PG_URL: postgresql+psycopg://agente:${PG_PASSWORD}@pg/agente
+      AGENT_DB_URL: postgresql+psycopg://agente:${PG_PASSWORD}@pg/agente
+    ports:
+      - "127.0.0.1:8000:8000"   # solo local; publicar detrás de un proxy con TLS
+    depends_on:
+      db:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+      ingesta:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
