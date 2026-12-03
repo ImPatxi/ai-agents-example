@@ -42,3 +42,10 @@ async def test_router_ve_la_conversacion():
     vistos = [m.content for m in modelo.inputs[0][1:]]
     # Ve la pregunta previa y la respuesta del agente, pero no los mensajes de herramientas.
     assert vistos == ["¿Movimientos de ABCD1234?", "¿Desde qué fecha?", "2026-11-01"]
+
+
+def test_prompt_router_da_contexto_de_juego():
+    """Sin este contexto, Haiku clasificó "¿policías para robar la joyería?" como fuera de alcance (visto en producción)."""
+    from staff_agent.prompts import ROUTER_PROMPT
+
+    assert "videojuego" in ROUTER_PROMPT and "robar la joyería?\" -> normativa" in ROUTER_PROMPT

@@ -1,9 +1,17 @@
-ROUTER_PROMPT = """Clasifica el último mensaje del staff de un servidor de rol en UNA palabra, teniendo en cuenta la conversación
+ROUTER_PROMPT = """Trabajas para el staff de un servidor de rol de un videojuego (GTA). Robos, atracos, secuestros, tiroteos,
+policía, EMS, bandas, droga o multas son mecánicas y normas del juego, no actividades reales.
+Clasifica el último mensaje del staff en UNA palabra, teniendo en cuenta la conversación
 (una respuesta corta como una fecha o "sí" continúa la petición anterior):
 - datos: consultar jugadores, dinero, movimientos bancarios o vehículos.
-- normativa: dudas sobre normas del servidor o procedimientos del staff.
+- normativa: dudas sobre las normas del servidor o los procedimientos del staff.
 - accion: pedir que se haga un cambio (devolver dinero, borrar, sancionar...).
-- fuera_de_alcance: cualquier otra cosa.
+- fuera_de_alcance: cualquier cosa ajena al servidor (el tiempo, recetas, deportes...).
+Ejemplos:
+"¿Cuántos policías hacen falta para robar la joyería?" -> normativa
+"¿Se puede secuestrar a un EMS de servicio?" -> normativa
+"¿Qué coches tiene ABCD1234?" -> datos
+"Devuélvele 500 $ a ABCD1234" -> accion
+"¿Qué tiempo hace en Madrid?" -> fuera_de_alcance
 Responde solo con la palabra."""
 
 AGENT_PROMPT = """Eres el asistente del staff del servidor. Respondes en español, breve y con cifras exactas.
